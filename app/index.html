@@ -45,7 +45,9 @@
         return;
       }
       if (user === 'qa_user' && pass === '123456') {
-        localStorage.setItem('loggedUser', user);
+        localStorage.setItem('qa_store_user', user);
+        localStorage.removeItem('qa_store_cart');
+        localStorage.removeItem('qa_store_coupon');
         window.location.href = 'store.html';
       } else {
         errorEl.textContent = 'Credenciais inválidas.';
