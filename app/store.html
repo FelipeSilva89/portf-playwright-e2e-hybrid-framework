@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>QA Store - Catálogo & Checkout</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; }
+    .container { max-width: 800px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; background: #1f2937; color: #fff; padding: 15px 20px; border-radius: 8px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+    .product, .box { background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    button { padding: 8px 12px; background: #16a34a; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+    button.remove { background: #dc2626; margin-left: 8px; }
+    input { padding: 8px; margin: 5px 5px 5px 0; border: 1px solid #cbd5e1; border-radius: 4px; }
+    .success { background: #dcfce7; color: #166534; padding: 15px; border-radius: 8px; margin-top: 15px; display: none; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span><strong>QA Store</strong> | Ambiente de Testes E2E</span>
+      <span data-test="cart-badge">Carrinho: <strong id="cart-count">0</strong> itens</span>
+    </header>
+
+    <div class="grid">
+      <div class="product">
+        <h3>Teclado Mecânico RGB</h3>
+        <p>R$ 300,00</p>
+        <button data-test="add-teclado" onclick="addItem('Teclado Mecânico RGB', 300)">Adicionar</button>
+      </div>
+      <div class="product">
+        <h3>Mouse Gamer Wireless</h3>
+        <p>R$ 200,00</p>
+        <button data-test="add-mouse" onclick="addItem('Mouse Gamer Wireless', 200)">Adicionar</button>
+      </div>
+    </div>
+
+    <div class="box" style="margin-top: 20px;">
+      <h3>Resumo do Pedido</h3>
+      <ul id="cart-list" data-test="cart-list"></ul>
+      <p>Total: <strong id="cart-total" data-test="cart-total">R$ 0,00</strong></p>
+
+      <div id="checkout-form" style="margin-top: 15px; border-top: 1px solid #e2e8f0; padding-top: 15px;">
+        <h4>Dados de Entrega</h4>
+        <input type="text" data-test="checkout-name" id="name" placeholder="Nome completo" />
+        <input type="text" data-test="checkout-cep" id="cep" placeholder="CEP" />
+        <button data-test="finish-order" onclick="finishOrder()">Finalizar Compra</button>
+      </div>
+
+      <div id="order-success" data-test="order-success" class="success"></div>
+    </div>
+  </div>
+
+  <script>
+    let cart = [];
+
+    function addItem(name, price) {
+      cart.push({ name, price });
+      renderCart();
+    }
+
+    function removeItem(index) {
+      cart.splice(index, 1);
+      renderCart();
+    }
+
+    function renderCart() {
+      const list = document.getElementById('cart-list');
+      list.innerHTML = '';
+      let total = 0;
+
+      cart.forEach((item, idx) => {
+        total += item.price;
+        const li = document.createElement('li');
+        li.innerHTML = `${item.name} - R$ ${item.price},00 <button class="remove" data-test="remove-item-${idx}" onclick="removeItem(${idx})">Remover</button>`;
+        list.appendChild(li);
+      });
+
+      document.getElementById('cart-count').textContent = cart.length;
+      document.getElementById('cart-total').textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+    }
+
+    function finishOrder() {
+      const name = document.getElementById('name').value.trim();
+      const cep = document.getElementById('cep').value.trim();
+      if (cart.length === 0 || !name || !cep) {
+        alert('Adicione ao menos 1 item e preencha Nome e CEP.');
+        return;
+      }
+      const successBox = document.getElementById('order-success');
+      successBox.textContent = `Pedido confirmado com sucesso para ${name}!`;
+      successBox.style.display = 'block';
+    }
+  </script>
+</body>
+</html>

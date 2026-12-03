@@ -1,35 +1,39 @@
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../../pages/LoginPage';
-import { InventoryPage } from '../../pages/InventoryPage';
 
-test.describe('Fluxo Crítico de E-commerce (E2E)', () => {
-  test('Deve realizar login e concluir compra com sucesso', async ({ page }) => {
+test.describe('QA Store - Fluxos E2E e Regras de Negócio', () => {
+  test('Deve realizar login, adicionar produtos, validar total e concluir pedido', async ({ page }) => {
     const loginPage = new LoginPage(page);
 
     await loginPage.goto();
-    await loginPage.login('standard_user', 'secret_sauce');
+    await loginPage.login('qa_user', '123456');
 
-    // Valida redirecionamento e adiciona item ao carrinho
-    await expect(page).toHaveURL(/inventory.html/);
-    const inventoryPage = new InventoryPage(page);
-    await inventoryPage.addBackpackToCart();
-    await inventoryPage.openCart();
+    await expect(page).toHaveURL(/store.html/);
 
-    // Checkout
-    await page.locator('[data-test="checkout"]').click();
-    await page.locator('[data-test="firstName"]').fill('Felipe');
-    await page.locator('[data-test="lastName"]').fill('Silva');
-    await page.locator('[data-test="postalCode"]').fill('18200-000');
-    await page.locator('[data-test="continue"]').click();
-    await page.locator('[data-test="finish"]').click();
+    // Adiciona 2 produtos e valida cálculo automático
+    await page.locator('[data-test="add-teclado"]').click();
+    await page.locator('[data-test="add-mouse"]').click();
+    await expect(page.locator('[data-test="cart-badge"]')).toContainText('2');
+    await expect(page.locator('[data-test="cart-total"]')).toHaveText('R$ 500,00');
 
-    await expect(page.locator('.complete-header')).toHaveText('Thank you for your order!');
+    // Remove 1 produto e valida recálculo
+    await page.locator('[data-test="remove-item-1"]').click();
+    await expect(page.locator('[data-test="cart-total"]')).toHaveText('R$ 300,00');
+
+    // Conclui checkout
+    await page.locator('[data-test="checkout-name"]').fill('Felipe Rodrigo');
+    await page.locator('[data-test="checkout-cep"]').fill('18200-000');
+    await page.locator('[data-test="finish-order"]').click();
+
+    await expect(page.locator('[data-test="order-success"]')).toHaveText(
+      'Pedido confirmado com sucesso para Felipe Rodrigo!'
+    );
   });
 
-  test('Deve bloquear usuário bloqueado e exibir regra de negócio', async ({ page }) => {
+  test('Deve impedir acesso de usuário bloqueado', async ({ page }) => {
     const loginPage = new LoginPage(page);
     await loginPage.goto();
-    await loginPage.login('locked_out_user', 'secret_sauce');
-    await loginPage.assertErrorMessage('Sorry, this user has been locked out.');
+    await loginPage.login('locked_user', '123456');
+    await loginPage.assertErrorMessage('Usuário bloqueado por regras de segurança.');
   });
 });

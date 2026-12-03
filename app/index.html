@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>QA Store - Login</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f8; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+    .card { background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); width: 320px; }
+    h2 { margin-top: 0; color: #1f2937; }
+    input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; }
+    button { width: 100%; padding: 10px; background: #2563eb; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+    button:hover { background: #1d4ed8; }
+    .error { color: #dc2626; font-size: 0.9rem; margin-top: 10px; display: none; }
+    .hint { font-size: 0.75rem; color: #64748b; margin-top: 15px; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>QA Store Login</h2>
+    <input type="text" id="username" data-test="username" placeholder="Usuário" />
+    <input type="password" id="password" data-test="password" placeholder="Senha" />
+    <button id="login-btn" data-test="login-button" onclick="handleLogin()">Entrar</button>
+    <p id="error-msg" data-test="error" class="error"></p>
+    <div class="hint">
+      <strong>Massas de teste:</strong><br/>
+      Válido: <code>qa_user</code> / <code>123456</code><br/>
+      Bloqueado: <code>locked_user</code> / <code>123456</code>
+    </div>
+  </div>
+
+  <script>
+    function handleLogin() {
+      const user = document.getElementById('username').value.trim();
+      const pass = document.getElementById('password').value.trim();
+      const errorEl = document.getElementById('error-msg');
+
+      if (!user || !pass) {
+        errorEl.textContent = 'Preencha usuário e senha.';
+        errorEl.style.display = 'block';
+        return;
+      }
+      if (user === 'locked_user') {
+        errorEl.textContent = 'Usuário bloqueado por regras de segurança.';
+        errorEl.style.display = 'block';
+        return;
+      }
+      if (user === 'qa_user' && pass === '123456') {
+        localStorage.setItem('loggedUser', user);
+        window.location.href = 'store.html';
+      } else {
+        errorEl.textContent = 'Credenciais inválidas.';
+        errorEl.style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>
