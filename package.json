@@ -1,0 +1,15 @@
+{
+  "name": "playwright-e2e-hybrid-framework",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Projeto de portfólio para automação de testes E2E com Playwright e TypeScript",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test tests/ui",
+    "test:api": "playwright test tests/api",
+    "test:report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0"
+  }
+}
